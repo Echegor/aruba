@@ -1226,11 +1226,11 @@
       background: rgba(180, 123, 44, 0.12);
       color: var(--gold-primary);
     }
-    .drawer-slide-tag[data-cat="trail"] { background: rgba(44, 159, 69, 0.14); color: #2c9f45; }
-    .drawer-slide-tag[data-cat="retreat"] { background: rgba(56, 120, 180, 0.14); color: #2979bb; }
+    .drawer-slide-tag[data-cat="overview"] { background: rgba(180, 123, 44, 0.14); color: var(--gold-primary); }
+    .drawer-slide-tag[data-cat="explore"] { background: rgba(44, 159, 69, 0.14); color: #2c9f45; }
+    .drawer-slide-tag[data-cat="lodging"] { background: rgba(56, 120, 180, 0.14); color: #2979bb; }
     .drawer-slide-tag[data-cat="dining"] { background: rgba(217, 83, 79, 0.14); color: #d9534f; }
-    .drawer-slide-tag[data-cat="transit"] { background: rgba(220, 130, 20, 0.14); color: #d97706; }
-    .drawer-slide-tag[data-cat="lisbon"] { background: rgba(139, 92, 246, 0.14); color: #8b5cf6; }
+    .drawer-slide-tag[data-cat="logistics"] { background: rgba(220, 130, 20, 0.14); color: #d97706; }
     .drawer-slide-current-badge {
       font-family: var(--font-mono);
       font-size: 0.62rem;
@@ -1841,6 +1841,13 @@
       .aruba-map-grid {
         grid-template-columns: 1fr;
       }
+      .aruba-svg-wrap {
+        min-height: auto;
+      }
+    }
+    .card-body, .field-alert-text {
+      user-select: text;
+      -webkit-user-select: text;
     }
     .aruba-svg-wrap {
       background: var(--stat-bg);
@@ -2075,7 +2082,10 @@
           </div>
 
           <div class="field-alert" style="margin-top: 1.25rem;">
-            <strong>Sunset &amp; Climate Note:</strong> In early December, Aruba sunset is right around <strong>6:15 PM</strong>. Trade winds keep temperatures feeling pleasant (~84°F / 29°C), so hydrate steadily and wear reef-safe sunscreen.
+            <div class="field-alert-icon">☀️</div>
+            <div class="field-alert-text">
+              <strong>Sunset &amp; Climate Note:</strong> In early December, Aruba sunset is right around <strong>6:15 PM</strong>. Trade winds keep temperatures feeling pleasant (~84°F / 29°C), so hydrate steadily and wear reef-safe sunscreen.
+            </div>
           </div>
         </div>
       </section>
@@ -2258,7 +2268,10 @@
           </div>
 
           <div class="field-alert" style="margin-top: 1.2rem;">
-            <strong>Park Food &amp; Rules:</strong> Speed limit is strictly <strong>20 km/h (12 mph)</strong> for wildlife. There are no full restaurants inside Arikok—pack water, coconut water, bananas, and plain crackers from Super Food Plaza.
+            <div class="field-alert-icon">⚠️</div>
+            <div class="field-alert-text">
+              <strong>Park Food &amp; Rules:</strong> Speed limit is strictly <strong>20 km/h (12 mph)</strong> for wildlife. There are no full restaurants inside Arikok—pack water, coconut water, bananas, and plain crackers from Super Food Plaza.
+            </div>
           </div>
         </div>
       </section>
@@ -2412,7 +2425,10 @@
 
         <div class="content-area">
           <div class="field-alert" style="margin-bottom: 1.25rem;">
-            <strong>Magic Ordering Script:</strong> <em>“Plain grilled with olive oil and a pinch of salt only—no butter, no garlic, no onion, and no creole or spicy sauce.”</em> Skip <em>Madame Janette</em> hot sauce, fried <em>pastechis</em>, cheesy <em>keshi yena</em>, and citrus-heavy ceviche.
+            <div class="field-alert-icon">🍽️</div>
+            <div class="field-alert-text">
+              <strong>Magic Ordering Script:</strong> <em>“Plain grilled with olive oil and a pinch of salt only—no butter, no garlic, no onion, and no creole or spicy sauce.”</em> Skip <em>Madame Janette</em> hot sauce, fried <em>pastechis</em>, cheesy <em>keshi yena</em>, and citrus-heavy ceviche.
+            </div>
           </div>
 
           <div class="grid-2col">
@@ -2483,7 +2499,8 @@
     <footer class="deck-footer">
       <div class="progress-dots" id="progressDots" aria-label="Slide Progress"></div>
 
-      <div class="footer-mobile-picker-wrap">
+      <div class="mobile-slide-indicator" id="mobileSlideIndicator" title="Tap to Jump to Any Slide">
+        <span class="msi-label" id="msiLabel">01 / 12 ▾</span>
         <select class="footer-mobile-select" id="footerMobilePicker" onchange="window.goToSlide(parseInt(this.value, 10))" aria-label="Jump to Slide">
           <option value="0">01 • Aruba Expedition Cover</option>
           <option value="1">02 • Dual-Base Strategy</option>
@@ -2551,6 +2568,8 @@
 
         if (nativePicker) nativePicker.value = String(currentIndex);
         if (footerPicker) footerPicker.value = String(currentIndex);
+        const msiLabel = document.getElementById('msiLabel');
+        if (msiLabel) msiLabel.textContent = `${numStr} / ${totStr} ▾`;
         if (prevBtn) prevBtn.disabled = currentIndex === 0;
         if (nextBtn) nextBtn.disabled = currentIndex === totalSlides - 1;
 
@@ -2592,16 +2611,17 @@
         });
       }
 
-      // Fullscreen toggle
+      // Fullscreen toggle + sync with Esc key
       if (fullscreenBtn) {
         fullscreenBtn.addEventListener('click', () => {
           if (!document.fullscreenElement) {
             document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
-            fullscreenBtn.textContent = '⛶ EXIT';
           } else {
             document.exitFullscreen && document.exitFullscreen();
-            fullscreenBtn.textContent = '⛶ EXPAND';
           }
+        });
+        document.addEventListener('fullscreenchange', () => {
+          fullscreenBtn.textContent = document.fullscreenElement ? '⛶ EXIT' : '⛶ EXPAND';
         });
       }
 
@@ -2745,7 +2765,7 @@
                   ${isActive ? '<span class="drawer-slide-current-badge">● CURRENT</span>' : ''}
                 </div>
                 <div class="drawer-slide-title">${item.title}</div>
-                <div class="drawer-slide-sub">${item.eyebrow}</div>
+                <div class="drawer-slide-desc">${item.eyebrow}</div>
               </div>
             </div>
           `;
@@ -2754,13 +2774,13 @@
 
       function openDrawer() {
         if (!drawerOverlay) return;
-        drawerOverlay.classList.add('open');
+        drawerOverlay.classList.add('active');
         drawerOverlay.setAttribute('aria-hidden', 'false');
         renderDrawerItems();
       }
       function closeDrawer() {
         if (!drawerOverlay) return;
-        drawerOverlay.classList.remove('open');
+        drawerOverlay.classList.remove('active');
         drawerOverlay.setAttribute('aria-hidden', 'true');
       }
 
@@ -2776,6 +2796,19 @@
           if (!isNaN(idx)) {
             updateSlide(idx);
             closeDrawer();
+          }
+        });
+        drawerList.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            const item = e.target.closest('.drawer-slide-item');
+            if (item) {
+              e.preventDefault();
+              const idx = parseInt(item.getAttribute('data-index'), 10);
+              if (!isNaN(idx)) {
+                updateSlide(idx);
+                closeDrawer();
+              }
+            }
           }
         });
       }
@@ -2808,6 +2841,58 @@
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') closeDrawer();
       });
+
+      // Touch swipe navigation for slides
+      let touchStartX = 0;
+      let touchStartY = 0;
+      const slidesWrapper = document.querySelector('.slides-wrapper');
+      if (slidesWrapper) {
+        slidesWrapper.addEventListener('touchstart', (e) => {
+          touchStartX = e.changedTouches[0].clientX;
+          touchStartY = e.changedTouches[0].clientY;
+        }, { passive: true });
+        slidesWrapper.addEventListener('touchend', (e) => {
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+            if (dx < 0) window.nextSlide();
+            else window.prevSlide();
+          }
+        }, { passive: true });
+      }
+
+      // Mobile drag-to-dismiss for drawer sheet
+      const drawerSheet = document.getElementById('drawerSheet');
+      let drawerTouchStartY = 0;
+      let drawerTouchCurrentY = 0;
+      let isDraggingDrawer = false;
+      if (drawerSheet) {
+        drawerSheet.addEventListener('touchstart', (e) => {
+          const isAtTop = drawerList ? drawerList.scrollTop <= 2 : true;
+          const isDragBar = !!e.target.closest('.drawer-drag-bar, .drawer-header');
+          if (isDragBar || isAtTop) {
+            drawerTouchStartY = e.touches[0].clientY;
+            isDraggingDrawer = true;
+          }
+        }, { passive: true });
+        drawerSheet.addEventListener('touchmove', (e) => {
+          if (!isDraggingDrawer) return;
+          drawerTouchCurrentY = e.touches[0].clientY;
+          const diffY = drawerTouchCurrentY - drawerTouchStartY;
+          if (diffY > 0 && window.innerWidth <= 900) {
+            drawerSheet.style.transform = `translateY(${diffY}px)`;
+          }
+        }, { passive: true });
+        drawerSheet.addEventListener('touchend', () => {
+          if (!isDraggingDrawer) return;
+          isDraggingDrawer = false;
+          const diffY = drawerTouchCurrentY - drawerTouchStartY;
+          drawerSheet.style.transform = '';
+          if (diffY > 80 && window.innerWidth <= 900) closeDrawer();
+          drawerTouchStartY = 0;
+          drawerTouchCurrentY = 0;
+        }, { passive: true });
+      }
 
       const initialHash = parseInt(window.location.hash.replace('#', ''), 10);
       if (!isNaN(initialHash) && initialHash >= 1 && initialHash <= totalSlides) {
